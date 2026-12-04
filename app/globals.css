@@ -20,28 +20,36 @@
   --color-yellow: #f1d04b;
   --color-sage: #6f9a3a;
   --color-on-lime: #18211b;
+  --color-hero: #a8d443;               /* нэвтрэх хуудасны том самбар */
+  --color-on-hero: #18211b;
+  --color-hero-bar: #18211b;
   --radius-panel: 1.25rem;
   --font-sans: var(--font-onest), system-ui, sans-serif;
 }
 
-/* Хэвлэхэд үргэлж цагаан цаас: харанхуй горим зөвхөн дэлгэцэнд */
+/* Хэвлэхэд үргэлж цагаан цаас: харанхуй горим зөвхөн дэлгэцэнд.
+   Нүдэнд зөөлөн: хар биш хөвд-саарал дэвсгэр, цэвэр цагаан биш текст, бүдэгрүүлсэн лайм.
+   Текстийн тодрол WCAG AA-аас доошгүй (foreground ~11:1, muted-foreground ~6:1). */
 @media screen {
   .dark {
     color-scheme: dark;
-    --color-background: #0d110e;
-    --color-card: #161b17;
-    --color-foreground: #eef2ec;
-    --color-muted: #1e241f;
-    --color-muted-foreground: #98a29a;
-    --color-border: #262d27;
-    --color-primary: #b9e35c;
-    --color-primary-foreground: #121712;
-    --color-positive: #b9e35c;
-    --color-destructive: #f0716a;
-    --color-lime: #a8d443;
-    --color-orange: #f2a65a;
-    --color-yellow: #e6c63f;
-    --color-sage: #7fae45;
+    --color-background: #1b201d;
+    --color-card: #242a26;
+    --color-foreground: #dfe5dd;
+    --color-muted: #2c332e;
+    --color-muted-foreground: #a3aca4;
+    --color-border: #343c36;
+    --color-primary: #a9cc66;
+    --color-primary-foreground: #1b201d;
+    --color-positive: #a9cc66;
+    --color-destructive: #e8877f;
+    --color-lime: #97bd55;
+    --color-orange: #d99a5f;
+    --color-yellow: #d2b756;
+    --color-sage: #88ad5a;
+    --color-hero: #2b3428;
+    --color-on-hero: #dfe5dd;
+    --color-hero-bar: #97bd55;
   }
 }
 
