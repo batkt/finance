@@ -12,8 +12,8 @@ export default async function Login({ searchParams }) {
         submit={isNew ? "Бүртгүүлэх" : "Нэвтрэх"} redirectTo="/dashboard" className="space-y-4">
         {isNew && <Field label="Нэр" name="name" autoComplete="name" required />}
         <Field label="Имэйл" name="email" type="email" autoComplete="email" required />
-        <Field label={isNew ? "Нууц үг (10-аас доошгүй тэмдэгт)" : "Нууц үг"} name="password" type="password"
-          autoComplete={isNew ? "new-password" : "current-password"} minLength={isNew ? 10 : undefined} required />
+        <Field label="Нууц үг" name="password" type="password"
+          autoComplete={isNew ? "new-password" : "current-password"} required />
       </ApiForm>
       {open && <a className="text-green underline" href={isNew ? "/login" : "/login?new"}>{isNew ? "Бүртгэлтэй бол нэвтрэх" : "Шинээр бүртгүүлэх"}</a>}
     </main>
