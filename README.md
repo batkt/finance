@@ -14,6 +14,14 @@ npm test
 
 `zevbackv2` нь компанийн Verdaccio registry-д байдаг.
 
+Сервер дээр (`finance.zevtabs.mn` → Nginx → `127.0.0.1:3010`):
+
+```
+npm install && npm run build
+pm2 start ecosystem.config.cjs && pm2 save
+# шинэчлэхдээ: git pull && npm install && npm run build && pm2 reload zevfinance
+```
+
 ## Интеграци
 
 Тохиргоо хэсэгт систем бүрд токен үүсгэж, зөвхөн тухайн системийн backend дээр хадгална.
