@@ -7,6 +7,7 @@ import IntegrationToken from "./IntegrationToken.js";
 import Reconciliation from "./Reconciliation.js";
 import Source from "./Source.js";
 import AuditLog from "./AuditLog.js";
+import LoginCode from "./LoginCode.js";
 
 /** Санхүүгийн өгөгдөл: байгууллагын өөрийн Finance бааз дээр */
 export const tenantModels = (conn) => ({
@@ -23,5 +24,6 @@ export default (conn) => ({
   IntegrationToken: IntegrationToken(conn),
   Source: Source(conn),
   AuditLog: AuditLog(conn),
+  LoginCode: LoginCode(conn),
   ...tenantModels(conn),
 });

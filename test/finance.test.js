@@ -11,7 +11,7 @@ import { recordTransaction, voidIntegration, voidManual } from "../lib/finance/t
 import { getDaily, getDebts, getReports } from "../lib/finance/reports.js";
 import { shiftMonth } from "../lib/date.js";
 import { listReconciliations, saveReconciliation } from "../lib/finance/reconcile.js";
-import { productReport } from "../lib/finance/productReport.js";
+import { consumeLoginCode, createLoginCode } from "../lib/zevtabsLogin.js";
 import { provision, requireProvisionKey } from "../lib/provision.js";
 import { financeBaaz } from "../lib/tenant.js";
 import { connectParking, mapParkingType, syncAllParking, syncParking } from "../lib/sources/parking.js";
@@ -322,42 +322,45 @@ test("зогсоол: 2026-10-01-ний бодит хариу Turees-ийн та
   assert.equal(of("1020"), 118550000);
 });
 
-test("Rently тайлан: баазын нэр, регистр таарсан байгууллагын л тайлан", async (ctx) => {
+test("ZevTabs тусдаа санхүү: эзэмшигч, нэг удаагийн нэвтрэлт", async (ctx) => {
+  const zevtabsId = "612f457d185280db676d0b71";
   const on = {
-    zevtabsId: "612f457d185280db676d0b61", active: true, name: "Rently", register: "5555555",
-    baaziinNer: "rentlyOrg", server: "turees", system: "parkease",
+    zevtabsId, active: true, name: "Санхүү ХХК", register: "8888888", baaziinNer: "sankhuuOrg",
+    server: "finance", system: "parkease",
+    owner: { email: "Owner@Sankhuu.mn", name: "Эзэн", password: "nuuts-123" },
   };
-  await provision(m, on);
-  const org = await m.Organization.findOne({ baaz: "rentlyOrgFinance" });
-  await m.Organization.updateOne({ _id: org._id }, { $push: { members: { userId: owner._id, role: "owner" } } });
-  const ledgerId = String((await m.Ledger.findOne({ organizationId: org._id }))._id);
-  const data = [
-    { currency: "MNT", DotorQR: 313000, toki: 320000, GadaaQR: 363500 },
-    { ajiltanNer: "Зогсоол-2", khariltsakhC2: 46500, khaan: 142500, belen: 159500 },
-    { ajiltanNer: "Зогсоол С1", khariltsakhC1: 61000, tdbPos: 171000, belen: 231000 },
-  ];
-  ctx.mock.method(globalThis, "fetch", async () => Response.json({ turul: "Parking", data }));
-  await connectParking(m, owner._id, { ledgerId, token: "a.b.c", vat: true });
-  await syncParking(m, owner._id, { ledgerId, from: "2026-10-01", to: "2026-10-01" });
-  await add({ ledgerId, type: "expense", amount: 100000, date: "2026-10-01" });
+  await Promise.all([provision(m, on), provision(m, on)]);
+  const org = await m.Organization.findOne({ baaz: "sankhuuOrgFinance" }).lean();
+  assert.equal(org.server, "finance");
+  const user = await login(m, { email: "owner@sankhuu.mn", password: "nuuts-123" });
+  assert.deepEqual(org.members.map((x) => [String(x.userId), x.role]), [[String(user._id), "owner"]]);
+  // Бүртгэлтэй хэрэглэгчийн нууц үгийг admin сольж чадахгүй
+  await provision(m, { ...on, owner: { ...on.owner, password: "өөр" } });
+  await login(m, { email: "owner@sankhuu.mn", password: "nuuts-123" });
+  assert.equal((await m.Organization.findById(org._id).lean()).members.length, 1);
 
-  const q = { baaziinNer: "rentlyOrg", register: "5555555", from: "2026-10-01", to: "2026-10-31" };
-  const r = await productReport(m, q);
-  assert.equal(r.parking.total, 1808000);
-  assert.ok(Math.abs(r.parking.vat - 1808000 / 11) < 0.05); // мөр бүрийн бөөрөнхийлөлт
-  assert.equal(r.parking.net, r.incomeStatement.totalIncome);
-  assert.deepEqual(Object.fromEntries(r.parking.types.map((x) => [x.name, x.amount])), {
-    "Бэлэн": 390500, "Гадаа QR": 363500, "Токи": 320000, "Карт": 313500, "Дотор QR": 313000, "Данс": 107500,
-  });
-  assert.deepEqual(r.parking.days, [{ date: "2026-10-01", amount: 1808000 }]);
-  assert.equal(r.cashFlow.closing, 1708000);
-  assert.ok(r.balanceSheet.balanced);
-  assert.equal((await productReport(m, { ...q, baaziinNer: "rentlyOrgFsm" })).parking.total, 1808000);
+  // Нэвтрэх код: регистр таарна, нэг л удаа, 60 секунд
+  const zevtabsAjiltan = { id: "a1", ner: "Админ" };
+  await assert.rejects(createLoginCode(m, { zevtabsId, register: "1111111", zevtabsAjiltan }), status(404));
+  const { code } = await createLoginCode(m, { zevtabsId, register: "8888888", zevtabsAjiltan });
+  const found = await consumeLoginCode(m, code);
+  assert.equal(String(found.user._id), String(user._id));
+  assert.equal(String(found.organizationId), String(org._id));
+  assert.equal(await consumeLoginCode(m, code), null);
+  assert.equal(await consumeLoginCode(m, "буруу"), null);
+  const expired = await createLoginCode(m, { zevtabsId, register: "8888888", zevtabsAjiltan });
+  await m.LoginCode.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+  assert.equal(await consumeLoginCode(m, expired.code), null);
 
-  await assert.rejects(productReport(m, { ...q, register: "1234567" }), status(404));
-  await assert.rejects(productReport(m, { ...q, baaziinNer: "cadmin" }), status(404));
-  await provision(m, { zevtabsId: on.zevtabsId, active: false });
-  await assert.rejects(productReport(m, q), status(403));
+  // Эзэмшигч Parkease дэвтэрт зогсоол холбож чадна
+  const ledgerId = String((await m.Ledger.findOne({ organizationId: org._id, system: "parkease" }))._id);
+  ctx.mock.method(globalThis, "fetch", async () => Response.json({ turul: "Parking", data: {} }));
+  await connectParking(m, user._id, { ledgerId, token: "a.b.c", vat: false });
+  assert.ok(await m.Source.exists({ ledgerId }));
+
+  // Унтраасны дараа ZevTabs-аас нэвтрэхгүй
+  await provision(m, { zevtabsId, active: false });
+  await assert.rejects(createLoginCode(m, { zevtabsId, register: "8888888", zevtabsAjiltan }), status(404));
 });
 
 test("Дүн үргэлж 2 оронтой", () => {

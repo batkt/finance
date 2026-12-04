@@ -1,6 +1,6 @@
 # ZevFinance
 
-POS, Pharma, Parkease, Rently, Turees, AmarHome системүүдийн дундын санхүү. Орлого, зарлагын нийт дүнг бүртгэхэд
+POS, Pharma, Parkease, Rently, Turees, AmarHome системүүдийн дундын санхүү. Тусдаа систем, тайлан зөвхөн энд харагдана. Орлого, зарлагын нийт дүнг бүртгэхэд
 давхар бичилт болон санхүүгийн 4 тайлан автоматаар гарна. Эх системийн журналыг уншихгүй, өөрчлөхгүй.
 
 ## Ажиллуулах
@@ -63,14 +63,7 @@ Diamond-ын ашигладаг `GET /negtgelMedeelelAvya/Parking/:ekhlekhOgnoo/
 - tureesBack QR төлбөргүй өдөрт бэлэн орлоготой ч «Өгөгдөл байхгүй!» буцаадаг. Ийм өдрийг 0 гэж бүртгэхгүй, «Өгөгдөлгүй» гэж харуулна.
 - tureesBack ажилтны нэргүй, QR жагсаалтад ороогүй төлбөрийг нэгтгэлд оруулдаггүй.
 
-## Rently дээр тайлан харуулах
-
-Rently → Тайлан → Санхүү. Урсгал: `turees` → `tureesBack POST /sankhuuTailanAvya` → `POST /api/v1/products/report`.
-
-- `tureesBack/tokhirgoo/tokhirgoo.env`: `FINANCE_URL`, `FINANCE_READ_KEY` (= `READ_KEY`).
-- Байгууллагыг токеноос нь олсон баазын нэр, регистрээр танина. Хоёулаа ZevTabs admin-д бүртгэсэнтэй ижил байна.
-- Цэс: ZevTabs admin дээр «Санхүү ашиглах эсэх» асаалттай байгууллагын Admin болон «Санхүү» цонхны эрхтэй ажилтанд гарна. Дахин нэвтэрсний дараа харагдана.
-- Rently дээр зөвхөн харна. Зарлага, эхний үлдэгдлийг ZevFinance дээр оруулна.
+Санхүүгийн тайлан зөвхөн ZevFinance дээр харагдана. Rently зэрэг эх системд тайлан харуулдаггүй.
 
 ## Шийдвэрүүд
 
@@ -79,16 +72,22 @@ Rently → Тайлан → Санхүү. Урсгал: `turees` → `tureesBack
 - Гүйлгээг засахгүй, хүчингүй болгоод шинээр бүртгэнэ.
 - `lib/mongodb.js` зөвхөн `zevfinance*` нэртэй бааз зөвшөөрнө: `zevbackv2` ерөнхий бааз дээр бүх байгууллагын бааз руу холбогддог.
 
-## ZevTabs admin-аас санхүү асаах
+## ZevTabs admin-аас бүртгэх
 
-Харилцагчийн бүртгэлийн «Санхүү ашиглах эсэх» асаахад `systemiinUdirdlaga` нь `POST /api/v1/provision` дуудна.
+ZevFinance нь ZevTabs admin дээр тусдаа систем: харилцагчийг «Санхүү» системээр бүртгэхэд
+(`systemuud: ["finance"]`, `systemTurul: "finance"`) `systemiinUdirdlaga` нь `POST /api/v1/provision` дуудна.
 
-- Бааз: `cadmin` → `cadminFinance`, `cadminFsm` → `cadminFinance`.
-- Сервер: FSM бол `FINANCE_SERVER_FSM`, бусад нь `FINANCE_SERVER_<СИСТЕМ>` (`TUREES`, `TUREESTEST`, `SUKH`, `SUKHTEST`, `POS`, `IRTS` г.м.).
+- Бааз: `cadmin` → `cadminFinance`, `FINANCE_SERVER_FINANCE` сервер дээр үүснэ.
+- Эзэмшигч: бүртгэлийн «Нэвтрэх нэр» (имэйл), «Нууц үг»-ээр үүснэ. Имэйл бүртгэлтэй бол тэр хэрэглэгчийг
+  эзэмшигч болгоно, нууц үгийг нь өөрчлөхгүй.
+- Анхны дэвтэр: ижил регистртэй өөр системийн бүртгэлээс (`Zogsool` → Parkease, `Turees` → Turees г.м.), эс бөгөөс «Ерөнхий».
 - Данс, гүйлгээ, тулгалт Finance бааз дээр, хэрэглэгч, байгууллага, токен төв `zevfinance` бааз дээр.
-- Унтраахад хандалт хаагдана, бааз устахгүй. Ижил регистртэй, ижил Finance баазтай бүртгэлүүд нэг санхүү хуваалцана.
-- Эхний эзэмшигч: `node --env-file=.env scripts/add-owner.mjs cadminFinance user@example.com`
+- ZevTabs-аас устгахад хандалт хаагдана, бааз устахгүй.
+- «Нэвтрэх» товч: `systemiinUdirdlaga` → `POST /api/v1/zevtabs/zevtabsNevtrelt` (60 секунд, нэг удаагийн код) →
+  `GET /nevtrekh?code=` эхний эзэмшигчээр нэвтэрнэ. Нэвтрэлт бүр `auditLogs`-д `zevtabs.login` гэж бичигдэнэ.
+- Эзэмшигч гараар нэмэх: `node --env-file=.env scripts/add-owner.mjs cadminFinance user@example.com`
 - `systemiinUdirdlaga/tokhirgoo/tokhirgoo.env`: `FINANCE_URL`, `FINANCE_PROVISION_KEY` (= `PROVISION_KEY`).
+- Finance `.env`: `PROVISION_KEY`, `FINANCE_SERVER_FINANCE`, `ENCRYPTION_KEY` (32+ тэмдэгт, зогсоолын токен шифрлэнэ).
 
 Finance баазыг Turees, AmarHome зэргийн `baaziinMedeelel`-д бүртгэж болохгүй: `tokenShalgakh` баазыг
 `baiguullagiinId`-аар сонгодог тул үндсэн баазын оронд сонгогдож болзошгүй.

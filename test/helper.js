@@ -8,6 +8,7 @@ export async function start() {
   const server = await MongoMemoryServer.create();
   process.env.MONGODB_URI = server.getUri("zevfinance_test");
   process.env.FINANCE_SERVER_TUREES = server.getUri();
+  process.env.FINANCE_SERVER_FINANCE = server.getUri();
   process.env.PROVISION_KEY = "p".repeat(40);
   process.env.ENCRYPTION_KEY = "e".repeat(40);
   process.env.TUREES_API_URL = "http://turees.test/api";
