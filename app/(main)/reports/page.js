@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import { PrintButton } from "@/components/Actions";
 import { Field } from "@/components/ApiForm";
 import { loadPage } from "@/lib/page";
@@ -13,7 +14,7 @@ const Row = ({ name, amount, total }) => (
 );
 const Rows = ({ rows }) => rows.map((r) => <Row key={r.code + r.name} {...r} />);
 const Report = ({ title, children }) => (
-  <section className="min-w-0 break-inside-avoid space-y-2"><h2>{title}</h2><div className="sheet overflow-x-auto"><table className="ledger">{children}</table></div></section>
+  <section className="box min-w-0 break-inside-avoid overflow-hidden"><h2 className="px-5 pt-5 pb-3">{title}</h2><div className="overflow-x-auto"><table className="ledger">{children}</table></div></section>
 );
 
 export default async function Reports({ searchParams }) {
@@ -25,22 +26,19 @@ export default async function Reports({ searchParams }) {
   const { incomeStatement: s, balanceSheet: b, cashFlow: c, equity: e, hasOpeningBalance } = await getReports(m, { ...scope, from, to });
   return (
     <>
-      <div>
-        <h1>Санхүүгийн тайлан</h1>
-        <p>{org.name}, {ledger?.name || "бүх систем"}, {from}-аас {to} хүртэл, төгрөгөөр</p>
-      </div>
-      <form className="flex flex-wrap items-end gap-3 print:hidden">
+      <PageHead title="Санхүүгийн тайлан" sub={`${org.name}, ${ledger?.name || "бүх систем"}, ${from}-аас ${to} хүртэл, төгрөгөөр`} />
+      <form className="box flex flex-wrap items-end gap-3 p-4 print:hidden">
         <Field label="Эхлэх" name="from" type="date" defaultValue={from} required />
         <Field label="Дуусах" name="to" type="date" defaultValue={to} required />
         <button className="btn">Харах</button>
         <PrintButton />
       </form>
-      {q.from && !valid && <p role="alert" className="text-red">Огноо буруу байсан тул энэ сарын тайланг харуулж байна.</p>}
-      {!b.balanced && <p role="alert" className="text-red">Баланс тэнцэхгүй байна. Өгөгдлийг шалгах шаардлагатай.</p>}
+      {q.from && !valid && <p role="alert" className="text-destructive">Огноо буруу байсан тул энэ сарын тайланг харуулж байна.</p>}
+      {!b.balanced && <p role="alert" className="text-destructive">Баланс тэнцэхгүй байна. Өгөгдлийг шалгах шаардлагатай.</p>}
       {!hasOpeningBalance && (
-        <p className="bg-band p-3">Эхний үлдэгдэл оруулаагүй тул баланс зөвхөн бүртгэсэн гүйлгээг харуулна. Гүйлгээ хэсэгт «Эхний үлдэгдэл» төрлөөр оруулна.</p>
+        <p className="rounded-xl bg-muted p-4">Эхний үлдэгдэл оруулаагүй тул баланс зөвхөн бүртгэсэн гүйлгээг харуулна. Гүйлгээ хэсэгт «Эхний үлдэгдэл» төрлөөр оруулна.</p>
       )}
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Report title="Санхүүгийн байдлын тайлан">
           <tbody>
             <Rows rows={b.assets} /><Row total name="Нийт хөрөнгө" amount={b.totalAssets} />

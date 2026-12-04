@@ -18,7 +18,7 @@ export async function callApi(url, method, body) {
  * Маягтыг JSON болгож илгээнэ. Тоон талбарт data-number, олон сонголттойд data-list.
  * withEventId: хариу ирэхгүй тасраад дахин дарахад давхар бүртгэхгүй.
  */
-export default function ApiForm({ url, values, submit, done, redirectTo, withEventId, className, children }) {
+export default function ApiForm({ url, values, submit, done, redirectTo, withEventId, className, wide, children }) {
   const router = useRouter();
   const eventId = useRef(null);
   const [state, setState] = useState({});
@@ -53,8 +53,8 @@ export default function ApiForm({ url, values, submit, done, redirectTo, withEve
     <form onSubmit={onSubmit} onChange={() => (eventId.current = null)} className={className}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn" disabled={state.busy}>{state.busy ? "Түр хүлээнэ үү" : submit}</button>
-        <p role="status" className={state.error ? "text-red" : "text-green"}>{state.error || state.ok}</p>
+        <button className={`btn ${wide ? "w-full" : ""}`} disabled={state.busy}>{state.busy ? "Түр хүлээнэ үү" : submit}</button>
+        <p role="status" className={state.error ? "text-destructive" : "text-positive"}>{state.error || state.ok}</p>
       </div>
     </form>
   );
@@ -63,7 +63,7 @@ export default function ApiForm({ url, values, submit, done, redirectTo, withEve
 export function Field({ label, children, ...props }) {
   return (
     <label className="block text-sm font-medium">
-      <span className="mb-1 block">{label}</span>
+      <span className="mb-1.5 block text-muted-foreground">{label}</span>
       {children || <input className="field" {...props} />}
     </label>
   );

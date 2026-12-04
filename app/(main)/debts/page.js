@@ -1,12 +1,13 @@
+import PageHead from "@/components/PageHead";
 import { loadPage } from "@/lib/page";
 import { getDebts } from "@/lib/finance/reports";
 import { formatMoney } from "@/lib/finance/money";
 
 function Debts({ title, rows, empty }) {
   return (
-    <section className="space-y-2">
-      <h2>{title}</h2>
-      <table className="ledger sheet">
+    <section className="box overflow-hidden">
+      <h2 className="px-5 pt-5 pb-3">{title}</h2>
+      <table className="ledger">
         <thead><tr><th>Харилцагч</th><th className="num">Үлдэгдэл (₮)</th></tr></thead>
         <tbody>
           {rows.map((r) => <tr key={r.counterparty}><td>{r.counterparty}</td><td className="num">{formatMoney(r.amount)}</td></tr>)}
@@ -23,7 +24,7 @@ export default async function DebtsPage() {
   const { receivable, payable } = await getDebts(m, scope);
   return (
     <>
-      <h1>Авлага, өглөг</h1>
+      <PageHead title="Авлага, өглөг" sub="Харилцагч бүрийн төлөгдөөгүй үлдэгдэл." />
       <div className="grid gap-6 md:grid-cols-2">
         <Debts title="Бидэнд төлөх" rows={receivable} empty="Авлага алга" />
         <Debts title="Бидний төлөх" rows={payable} empty="Өглөг алга" />

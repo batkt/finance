@@ -19,8 +19,8 @@ export default function OrganizationForm() {
           <legend className="mb-1 text-sm font-medium">Ашигладаг системүүд</legend>
           <div className="grid grid-cols-2 gap-2">
             {BUSINESS_SYSTEMS.map((s) => (
-              <label key={s} className="flex items-center gap-2">
-                <input type="checkbox" name="systems" value={s} data-list="" /> {SYSTEMS[s]}
+              <label key={s} className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5 has-checked:border-foreground has-checked:bg-muted">
+                <input type="checkbox" name="systems" value={s} data-list="" className="accent-(--color-sage)" /> {SYSTEMS[s]}
               </label>
             ))}
           </div>

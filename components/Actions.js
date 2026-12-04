@@ -15,7 +15,7 @@ export function VoidButton({ id, ledgerId }) {
       window.alert(err.message);
     }
   }
-  return <button className="btn-quiet" onClick={onClick}>Хүчингүй болгох</button>;
+  return <button className="btn-quiet h-8 text-xs" onClick={onClick}>Хүчингүй болгох</button>;
 }
 
 export function TokenControls({ ledgerId, tokens }) {
@@ -43,14 +43,14 @@ export function TokenControls({ ledgerId, tokens }) {
       ))}
       <button className="btn-quiet" onClick={create}>Токен үүсгэх</button>
       {state.token && (
-        <p className="bg-band p-3 break-all">Одоо хуулж аваарай, дахин харагдахгүй: <code className="select-all">{state.token}</code></p>
+        <p className="bg-muted p-3 break-all">Одоо хуулж аваарай, дахин харагдахгүй: <code className="select-all">{state.token}</code></p>
       )}
-      {state.error && <p role="alert" className="text-red">{state.error}</p>}
+      {state.error && <p role="alert" className="text-destructive">{state.error}</p>}
     </div>
   );
 }
 
-export const PrintButton = () => <button type="button" className="btn-quiet" onClick={() => window.print()}>Хэвлэх</button>;
+export const PrintButton = () => <button type="button" className="btn-quiet h-10" onClick={() => window.print()}>Хэвлэх</button>;
 
 export function DisconnectButton({ ledgerId }) {
   const router = useRouter();

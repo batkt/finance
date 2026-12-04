@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import ApiForm, { Field } from "@/components/ApiForm";
 import OrganizationForm from "@/components/OrganizationForm";
 import { TokenControls } from "@/components/Actions";
@@ -18,14 +19,14 @@ export default async function Settings() {
   const missing = org.type === "business" ? BUSINESS_SYSTEMS.filter((s) => !ledgers.some((l) => l.system === s)) : [];
   return (
     <>
-      <h1>Тохиргоо</h1>
+      <PageHead title="Тохиргоо" />
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section className="sheet space-y-4 p-4">
+        <section className="box space-y-4 p-5">
           <h2>{org.name}: системүүд</h2>
           {ledgers.map((l) => (
-            <div key={String(l._id)} className="space-y-2 border-b border-rule pb-4">
+            <div key={String(l._id)} className="space-y-2 border-b border-border pb-4">
               <h3 className="font-semibold">{l.name}</h3>
-              <p className="text-sm text-soft">ledgerId: <code className="select-all">{String(l._id)}</code></p>
+              <p className="text-sm text-muted-foreground">ledgerId: <code className="select-all">{String(l._id)}</code></p>
               {isOwner && (
                 <TokenControls ledgerId={String(l._id)} tokens={tokens.filter((t) => String(t.ledgerId) === String(l._id))
                   .map((t) => ({ id: String(t._id), created: t.createdAt.toISOString().slice(0, 10) }))} />
@@ -39,12 +40,12 @@ export default async function Settings() {
           )}
         </section>
         <div className="space-y-6">
-          <section className="sheet space-y-4 p-4">
+          <section className="box space-y-4 p-5">
             <h2>Хэрэглэгчид</h2>
             <ul>
               {org.members.map((x) => (
-                <li key={String(x.userId)} className="flex justify-between gap-3 border-b border-rule py-2">
-                  <span>{userOf[String(x.userId)]?.name}<span className="block text-sm text-soft">{userOf[String(x.userId)]?.email}</span></span>
+                <li key={String(x.userId)} className="flex justify-between gap-3 border-b border-border py-2">
+                  <span>{userOf[String(x.userId)]?.name}<span className="block text-sm text-muted-foreground">{userOf[String(x.userId)]?.email}</span></span>
                   <span>{ROLE[x.role]}</span>
                 </li>
               ))}
@@ -56,7 +57,7 @@ export default async function Settings() {
               </ApiForm>
             )}
           </section>
-          <section className="sheet space-y-4 p-4"><h2>Шинэ байгууллага, хувийн санхүү</h2><OrganizationForm /></section>
+          <section className="box space-y-4 p-5"><h2>Шинэ байгууллага, хувийн санхүү</h2><OrganizationForm /></section>
         </div>
       </div>
     </>

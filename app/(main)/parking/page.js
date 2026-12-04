@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import Link from "next/link";
 import ApiForm, { Field } from "@/components/ApiForm";
 import { DisconnectButton } from "@/components/Actions";
@@ -15,7 +16,7 @@ export default async function Parking() {
   if (!ledger)
     return (
       <>
-        <h1>Зогсоол</h1>
+        <PageHead title="Зогсоол" />
         <p>Parkease дэвтэр алга. <Link className="underline" href="/settings">Тохиргоо</Link> хэсэгт системээ нэмээд буцаж ирнэ үү.</p>
       </>
     );
@@ -29,10 +30,10 @@ export default async function Parking() {
   const yesterday = addDays(today(), -1);
   return (
     <>
-      <h1>Зогсоол</h1>
+      <PageHead title="Зогсоол" sub="Parkease-ийн өдрийн орлогыг татаж санхүүд бүртгэнэ." />
       {!source && role !== "owner" && <p>Зогсоол холбоогүй байна. Эзэмшигч холбоно.</p>}
       {source && canWrite && (
-        <section className="sheet space-y-4 p-4">
+        <section className="box space-y-4 p-5">
           <h2>Орлого татах</h2>
           <ApiForm url="/api/v1/sources/sync" values={{ ledgerId }} submit="Татах" done="Таталт дууслаа. Үр дүнг доороос харна уу" className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -43,11 +44,11 @@ export default async function Parking() {
         </section>
       )}
       {source && canWrite && types.length > 0 && (
-        <section className="sheet space-y-4 p-4">
+        <section className="box space-y-4 p-5">
           <h2>Төлбөрийн төрөл аль дансанд орох вэ</h2>
-          <p className="max-w-prose text-soft">Өөр банкны данс бол эхлээд <Link className="underline" href="/accounts">Данс</Link> хэсэгт нэмнэ. Өөрчилсний дараа өдрөө дахин татна.</p>
+          <p className="max-w-prose text-muted-foreground">Өөр банкны данс бол эхлээд <Link className="underline" href="/accounts">Данс</Link> хэсэгт нэмнэ. Өөрчилсний дараа өдрөө дахин татна.</p>
           {types.map((type) => (
-            <ApiForm key={type} url="/api/v1/sources/mapping" values={{ ledgerId, type }} submit="Хадгалах" done="Хадгаллаа" className="flex flex-wrap items-end gap-3 border-b border-rule pb-4">
+            <ApiForm key={type} url="/api/v1/sources/mapping" values={{ ledgerId, type }} submit="Хадгалах" done="Хадгаллаа" className="flex flex-wrap items-end gap-3 border-b border-border pb-4">
               <Field label={type}>
                 <select name="to" className="field" defaultValue={accountOf(type, mapped) || ""} required>
                   <option value="" disabled>Сонгоно уу</option>
@@ -60,18 +61,18 @@ export default async function Parking() {
         </section>
       )}
       {source && (
-        <section className="space-y-3">
-          <h2>Сүүлийн таталт</h2>
-          <div className="sheet overflow-x-auto">
-            <table className="ledger">
+        <section className="box overflow-hidden">
+          <h2 className="px-5 pt-5 pb-3">Сүүлийн таталт</h2>
+          <div className="overflow-x-auto">
+            <table className="ledger cards">
               <thead><tr><th>Өдөр</th><th className="num">Орлого (₮)</th><th>Төлөв</th><th>Тайлбар</th></tr></thead>
               <tbody>
                 {days.map((d) => (
                   <tr key={d.date}>
-                    <td className="whitespace-nowrap">{d.date}</td>
-                    <td className="num">{d.income === undefined ? "" : formatMoney(d.income)}</td>
-                    <td className={d.status === "ok" ? "text-green" : d.status === "empty" ? "" : "font-semibold text-red"}>{STATUS[d.status]}</td>
-                    <td>{d.message}</td>
+                    <td data-label="Өдөр" className="whitespace-nowrap">{d.date}</td>
+                    <td data-label="Орлого (₮)" className="num">{d.income === undefined ? "" : formatMoney(d.income)}</td>
+                    <td data-label="Төлөв" className={d.status === "ok" ? "text-positive" : d.status === "empty" ? "" : "font-semibold text-destructive"}>{STATUS[d.status]}</td>
+                    <td data-label="Тайлбар">{d.message}</td>
                   </tr>
                 ))}
                 {!days.length && <tr><td colSpan={4}>Одоогоор татаагүй байна.</td></tr>}
@@ -81,9 +82,9 @@ export default async function Parking() {
         </section>
       )}
       {role === "owner" && (
-        <section className="sheet space-y-4 p-4">
+        <section className="box space-y-4 p-5">
           <h2>{source ? "Холболт солих" : "Зогсоол холбох"}</h2>
-          <p className="max-w-prose text-soft">Diamond-д өгдөг шиг Rently, Parkease-ээс олгосон токеныг оруулна. Өдрийн нэгтгэлийг уншина, зогсоолын бүртгэлийг өөрчлөхгүй.</p>
+          <p className="max-w-prose text-muted-foreground">Diamond-д өгдөг шиг Rently, Parkease-ээс олгосон токеныг оруулна. Өдрийн нэгтгэлийг уншина, зогсоолын бүртгэлийг өөрчлөхгүй.</p>
           <ApiForm url="/api/v1/sources" values={{ ledgerId }} submit={source ? "Шинэчлэх" : "Холбох"} done="Холбогдлоо" className="space-y-4">
             <Field label="Токен" name="token" type="password" autoComplete="off" required />
             <Field label="barilgiinId (заавал биш)" name="barilgiinId" defaultValue={source?.barilgiinId || ""} pattern="[0-9a-fA-F]{24}" autoComplete="off" />

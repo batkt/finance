@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import ApiForm, { Field } from "@/components/ApiForm";
 import { loadPage } from "@/lib/page";
 import { getReports } from "@/lib/finance/reports";
@@ -12,17 +13,17 @@ export default async function Accounts() {
   const { accounts } = await getReports(m, { ...scope, from: monthStart(), to: today() });
   return (
     <>
-      <h1>Данс</h1>
-      <div className="sheet overflow-x-auto">
-        <table className="ledger">
+      <PageHead title="Данс" sub="Дансны жагсаалт, энэ сарын эцсийн үлдэгдэл." />
+      <div className="box overflow-x-auto">
+        <table className="ledger cards">
           <thead><tr><th>Код</th><th>Нэр</th><th>Төрөл</th><th className="num">Үлдэгдэл (₮)</th></tr></thead>
           <tbody>
-            {accounts.map((a) => <tr key={a.code}><td>{a.code}</td><td>{a.name}</td><td>{KIND[a.kind]}</td><td className="num">{formatMoney(a.closing)}</td></tr>)}
+            {accounts.map((a) => <tr key={a.code}><td data-label="Код">{a.code}</td><td data-label="Нэр">{a.name}</td><td data-label="Төрөл">{KIND[a.kind]}</td><td data-label="Үлдэгдэл (₮)" className="num">{formatMoney(a.closing)}</td></tr>)}
           </tbody>
         </table>
       </div>
       {canWrite && (
-        <section className="sheet space-y-4 p-4">
+        <section className="box space-y-4 p-5">
           <h2>Данс, ангилал нэмэх</h2>
           <ApiForm url="/api/v1/accounts" values={{ organizationId: String(org._id) }} submit="Нэмэх" done="Нэмлээ" className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">

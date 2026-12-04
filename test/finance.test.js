@@ -8,13 +8,15 @@ import {
 import { addAccount } from "../lib/finance/accounts.js";
 import { addLedger, addMember, createOrganization } from "../lib/finance/ledger.js";
 import { recordTransaction, voidIntegration, voidManual } from "../lib/finance/transaction.js";
-import { getDebts, getReports } from "../lib/finance/reports.js";
+import { getDaily, getDebts, getReports } from "../lib/finance/reports.js";
+import { shiftMonth } from "../lib/date.js";
 import { listReconciliations, saveReconciliation } from "../lib/finance/reconcile.js";
 import { productReport } from "../lib/finance/productReport.js";
 import { provision, requireProvisionKey } from "../lib/provision.js";
 import { financeBaaz } from "../lib/tenant.js";
 import { connectParking, mapParkingType, syncAllParking, syncParking } from "../lib/sources/parking.js";
 import { parseParking } from "../lib/sources/parkingApi.js";
+import { formatMoney } from "../lib/finance/money.js";
 import { syncInput, transactionInput } from "../lib/validators/index.js";
 
 let m, stop, owner, other, org, pos, parkease;
@@ -72,6 +74,16 @@ test("дөрвөн тайлан зөв гарч, хоорондоо таарна
   const all = await getReports(m, period);
   assert.equal(all.incomeStatement.totalIncome, 47030);
   assert.ok(all.balanceSheet.balanced);
+
+  // Графикийн өдрийн дүн орлогын тайлантай таарна, гүйлгээгүй өдөр 0
+  const daily = await getDaily(m, { ...period, ledgerId: pos._id, from: "2026-02-09", to: "2026-02-11" });
+  assert.deepEqual(daily, [
+    { date: "2026-02-09", income: 0, expense: 0 },
+    { date: "2026-02-10", income: 40030, expense: 20000 },
+    { date: "2026-02-11", income: 0, expense: 0 },
+  ]);
+  assert.equal(shiftMonth("2026-03-31", -1), "2026-02-28");
+  assert.equal(shiftMonth("2026-01-15", -1), "2025-12-15");
 
   assert.deepEqual(await getDebts(m, { organizationId: org._id, ledgerId: pos._id }), {
     receivable: [{ counterparty: "Бат", amount: 15000 }],
@@ -346,4 +358,11 @@ test("Rently тайлан: баазын нэр, регистр таарсан б
   await assert.rejects(productReport(m, { ...q, baaziinNer: "cadmin" }), status(404));
   await provision(m, { zevtabsId: on.zevtabsId, active: false });
   await assert.rejects(productReport(m, q), status(403));
+});
+
+test("Дүн үргэлж 2 оронтой", () => {
+  assert.equal(formatMoney(150000000), "1,500,000.00");
+  assert.equal(formatMoney(12345), "123.45");
+  assert.equal(formatMoney(0), "0.00");
+  assert.equal(formatMoney(-50), "−0.50");
 });
